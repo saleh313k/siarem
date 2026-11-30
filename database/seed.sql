@@ -1,14 +1,13 @@
 -- =====================================================================
---  Service CRM — demo seed data (fictional Persian data)
+--  Siarem CRM — داده‌ی دمو (فقط برای نمایش/توسعه؛ هرگز روی سرور تولید)
+--  بدون DELETE و USE است؛ شناسه‌ها ثابت‌اند و اجرای دوباره روی داده‌ی موجود با خطای کلید تکراری متوقف می‌شود.
+--  ترجیحاً: php bin/migrate.php seed   (فقط روی پایگاه‌داده‌ی خالی)
 --  Dates are relative to the moment of import so that "today",
 --  "overdue" and "upcoming" follow-ups always exist for demonstrations.
 --  Demo logins are listed in README.md
 -- =====================================================================
 SET NAMES utf8mb4;
-USE `service_crm`;  -- LOCAL ONLY: delete this line on shared hosting after selecting the DB in phpMyAdmin
 SET FOREIGN_KEY_CHECKS = 0;
-DELETE FROM `activities`; DELETE FROM `follow_ups`; DELETE FROM `leads`; DELETE FROM `users`;
-ALTER TABLE `users` AUTO_INCREMENT = 1; ALTER TABLE `leads` AUTO_INCREMENT = 1; ALTER TABLE `follow_ups` AUTO_INCREMENT = 1; ALTER TABLE `activities` AUTO_INCREMENT = 1;
 
 INSERT INTO `users` (`id`,`full_name`,`username`,`email`,`password`,`phone`,`role`,`is_active`) VALUES
 (1,'مدیر سیستم','admin','admin@example.com','$2y$10$Ue5p9htoeOhPbriXcLxqOuFoq3lZXyc9fjUKIy/lB0/YPfVMLYOU2','09121110001','admin',1),

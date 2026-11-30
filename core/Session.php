@@ -23,7 +23,7 @@ final class Session
         ini_set('session.use_trans_sid', '0');
         ini_set('session.cookie_httponly', '1');
 
-        session_name($cfg['name'] ?? 'SVCCRMSESS');
+        session_name($cfg['name'] ?? 'SIAREMSESS');
         session_set_cookie_params([
             'lifetime' => 0,
             'path'     => App::basePath() !== '' ? App::basePath() : '/',
@@ -39,6 +39,13 @@ final class Session
             $_SESSION = [];
             session_regenerate_id(true);
         }
+        // سقف مطلق عمر نشست (حتی با فعالیت مداوم)
+        $abs = (int)($cfg['absolute_timeout'] ?? 43200);
+        if (isset($_SESSION['_started_at']) && (time() - (int)$_SESSION['_started_at']) > $abs) {
+            $_SESSION = [];
+            session_regenerate_id(true);
+        }
+        $_SESSION['_started_at'] ??= time();
         $_SESSION['_last_activity'] = time();
 
         // Promote flash data: written last request -> readable now, gone next time.
@@ -64,7 +71,7 @@ final class Session
     /** Drop all session data but keep the session alive (used on logout). */
     public static function clear(): void
     {
-        $_SESSION = ['_last_activity' => time()];
+        $_SESSION = ['_last_activity' => time(), '_started_at' => time()];
     }
 
     public static function regenerate(): void

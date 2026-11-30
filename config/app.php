@@ -1,28 +1,35 @@
 <?php
 /**
- * Application configuration (NOT web-accessible: protected by .htaccess and
- * kept outside /public). Edit these values for every new customer demo.
+ * پیکربندی برنامه. مقدارها از فایل `.env` (در ریشه‌ی پروژه، بیرون از public) خوانده می‌شوند؛
+ * فایل `.env.example` را کپی کنید و مقدارها را تنظیم کنید. این فایل را برای هر مشتری تغییر ندهید.
  */
 return [
-    'name'     => 'سامانه مدیریت ارتباط با مشتری',
-    'company'  => 'شرکت فناوری نوین‌پارس',
+    'name'     => env('APP_NAME', 'Siarem CRM'),
+    'company'  => env('APP_COMPANY', 'سیارم'),
+    'env'      => env('APP_ENV', 'production'),        // production | development | testing
+    'debug'    => (bool)env('APP_DEBUG', false),       // در تولید حتماً false
 
-    // Sub-folder URL path when the app is not served from the domain root,
-    // e.g. '/crm'. Leave empty ('') for auto-detection / domain root.
-    'base_url' => '/service-crm',
+    // نشانی برنامه. نمونه: https://siarem.ir  یا (نصب در زیرپوشه) /crm  . خالی = تشخیص خودکار
+    'base_url' => (string)env('APP_URL', ''),
 
-    'timezone' => 'Asia/Tehran',
-    'debug'    => false,          // true = show error details (development only!)
-    'currency' => 'تومان',
-    'per_page' => 15,
+    // saas = چندمستأجری مشترک | dedicated = نصب اختصاصی یک شرکت
+    'deployment' => (string)env('DEPLOYMENT_MODE', 'dedicated'),
+
+    'timezone' => env('APP_TIMEZONE', 'Asia/Tehran'),
+    'currency' => env('APP_CURRENCY', 'تومان'),
+    'per_page' => (int)env('PER_PAGE', 15),
+
+    // فقط پشت پراکسی/لودبالانسر مورد اعتماد true شود (در غیر این صورت هدرهای X-Forwarded-* نادیده گرفته می‌شوند)
+    'trust_proxy' => (bool)env('TRUST_PROXY', false),
 
     'session' => [
-        'name'         => 'SVCCRMSESS',
-        'idle_timeout' => 7200,   // seconds of inactivity before auto-logout
+        'name'             => env('SESSION_NAME', 'SIAREMSESS'),
+        'idle_timeout'     => (int)env('SESSION_IDLE_TIMEOUT', 7200),       // ثانیه بی‌فعالیتی
+        'absolute_timeout' => (int)env('SESSION_ABSOLUTE_TIMEOUT', 43200),  // سقف مطلق عمر نشست
     ],
 
     'login_throttle' => [
-        'max_attempts' => 5,      // failed attempts ...
-        'window'       => 600,    // ... within this many seconds lock the login
+        'max_attempts' => (int)env('LOGIN_MAX_ATTEMPTS', 5),
+        'window'       => (int)env('LOGIN_WINDOW', 600),
     ],
 ];

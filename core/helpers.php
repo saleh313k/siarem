@@ -21,6 +21,9 @@ if (!function_exists('e')) {
     }
 }
 
+/** مقدار متغیر محیطی (.env). */
+function env(string $key, mixed $default = null): mixed { return \Core\Env::get($key, $default); }
+
 function config(string $key, mixed $default = null): mixed { return App::config($key, $default); }
 
 /** Absolute URL path inside the app (handles sub-folder installs). */
