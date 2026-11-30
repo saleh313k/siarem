@@ -50,6 +50,13 @@ final class Auth
         return self::$user = $user;
     }
 
+    /** پاک‌کردن کش کاربر جاری (برای تست‌ها). */
+    public static function reset(): void
+    {
+        self::$user = null;
+        self::$resolved = false;
+    }
+
     public static function check(): bool { return self::user() !== null; }
     public static function id(): ?int { return self::user() ? (int)self::user()['id'] : null; }
 

@@ -1,93 +1,58 @@
-# Service CRM — Persian (RTL) CRM demo
-Pure PHP 8.2+ custom MVC · MySQL/MariaDB · Bootstrap 5 RTL · Vanilla JS · Chart.js · Vazirmatn font.
-No framework, no ORM, **no Composer / Node / Docker needed** — upload and run on ordinary Apache shared hosting.
-All third-party front-end files (Bootstrap, Bootstrap Icons, Chart.js, Vazirmatn) are already vendored in `public/assets/vendor/` (no CDN, works offline).
+# Siarem CRM — سیارم
 
-## 1. Requirements
-* PHP **8.2+** with extensions: `pdo_mysql`, `mbstring` (ctype/json/session are standard). `intl` is optional (only used by the test script).
-* MySQL **8.0+** or MariaDB **10.4+** (InnoDB, utf8mb4)
-* Apache with `mod_rewrite` and `AllowOverride All` (Nginx: see §5)
+سامانه‌ی مدیریت ارتباط با مشتری (CRM) فارسی و راست‌به‌چپ، ساخته‌شده با **PHP 8.2+ خالص (MVC سفارشی)** و **MySQL/MariaDB**؛ بدون فریمورک، بدون ORM، و سازگار با هاست اشتراکی Apache (بدون نیاز به Composer، Node یا Docker).
 
-## 2. Install
-1. **Upload** the whole project folder to the server.
-2. **Create the database** (name `service_crm` locally; on shared hosting use the name your panel gives you, e.g. `cpuser_service_crm`) and a DB user with all privileges on it.
-3. **Import** in phpMyAdmin (or CLI), in this order:
-   * `database/schema.sql` — tables + the five pipeline stages
-   * `database/seed.sql` — demo users, 33 leads, 31 follow-ups, ~200 activities
-   ```bash
-   mysql -u root -p < database/schema.sql
-   mysql -u root -p < database/seed.sql
-   ```
-   *Shared hosting:* select your database first and delete the two lines marked `LOCAL ONLY` (`CREATE DATABASE` / `USE`) at the top of both files.
-   Seed dates are relative to the import moment, so there are always overdue / today / upcoming follow-ups for demos. Re-import `seed.sql` any time to reset the demo data.
-4. **Configure** `config/database.php` (host, database, username, password) — this file is outside `public/` and protected by `.htaccess`.
-5. **Configure** `config/app.php`: company name, currency label, time zone (default `Asia/Tehran`), `base_url`, `debug` (keep `false` in production).
-6. Make `storage/` writable by PHP (`chmod 775 storage storage/logs storage/cache`). Logs go to `storage/logs/`, login-throttle files to `storage/cache/`.
+- دامنه: <https://siarem.ir> · مخزن: <https://github.com/saleh313k/siarem>
+- مدل ارائه: SaaS چندمستأجری **و** نصب اختصاصی — با یک کد مشترک (وضعیت پیاده‌سازی: [docs/ROADMAP.md](docs/ROADMAP.md))
 
-## 3. Web root & base URL
-**Best (recommended):** point the domain/sub-domain **document root to `/public`**. Nothing else is web-reachable. Leave `base_url` empty.
+> **وضعیت صادقانه:** فاز ۱ (پایداری هسته) انجام شده است. چندمستأجری، مجوزدهی، پلن/پرداخت و یکپارچه‌سازی‌ها هنوز پیاده‌سازی نشده‌اند و در نقشه‌ی راه آمده‌اند.
 
-**If the host cannot change the document root** (typical shared hosting): keep the project in e.g. `public_html/crm/`. The included root `.htaccess` internally rewrites every request into `public/`, and `app/ config/ core/ database/ routes/ storage/` each contain a deny-all `.htaccess`, so their files are never served. Set in `config/app.php`:
-```php
-'base_url' => '/crm',   // the sub-folder URL path ('' if installed at the domain root)
-```
-Verify after install that `https://your-site/crm/config/database.php` returns **403/404**.
+## امکانات فعلی
+داشبورد آماری و نمودارها · سرنخ‌ها (CRUD، جست‌وجو، فیلتر، مرتب‌سازی) · مشتریان · قیف فروش بصری (کشیدن‌ورها) · پیگیری‌ها و یادآوری · تاریخچه‌ی فعالیت · کاربران و نقش‌ها (مدیر کل/مدیر فروش/کارشناس) · **لاگ ممیزی** · تاریخ شمسی (ذخیره‌ی میلادی) · فونت وزیرمتن.
 
-Local development: `php -S 127.0.0.1:8080 -t public`
+## نیازمندی‌ها
+PHP ‎8.2+ با افزونه‌های `pdo_mysql` و `mbstring` · MySQL ‎8+ یا MariaDB ‎10.4+ · Apache با `mod_rewrite` (راهنمای Nginx در [docs/DEPLOY.md](docs/DEPLOY.md)).
 
-## 4. Demo logins  
-
-**Changing credentials:** log in → *تنظیمات (Settings)* → *تغییر رمز عبور*; admins/managers can also reset others from *کاربران (Users)*. For a real deployment delete the demo users (or at least change every password) and create your own admin.
-
-## 5. Nginx (not Apache)
-```nginx
-root /path/to/project/public;
-location / { try_files $uri /index.php?$query_string; }
-location ~ \.php$ { include fastcgi_params; fastcgi_param SCRIPT_FILENAME $document_root/index.php; fastcgi_pass unix:/run/php/php8.2-fpm.sock; }
-```
-
-## 6. Roles
-| | Admin | Manager | Sales |
-|---|---|---|---|
-| Dashboard | all data | all data | own leads only |
-| Leads / customers | all, delete | all, create/edit/delete, assign | only leads assigned to them; create (auto-assigned to self), edit, move stage — **no delete** |
-| Pipeline | all | all | own leads |
-| Follow-ups | all, delete | all, delete | only their own |
-| Users | everything | create/edit/disable **sales** users only | no access |
-| Settings | profile, password, stage titles | profile, password | profile, password |
-Every rule is enforced server-side (route middleware + per-record checks in controllers/services).
-
-## 7. Architecture
-```
-public/index.php        front controller (all requests)      routes/web.php   route table (named routes)
-core/                   App, Router, Request, Response, View, Database(PDO), Model, Controller, Auth, Validator, Csrf, Session, Paginator, Logger
-app/Controllers         thin: validate → call service → redirect/render
-app/Services            business rules: LeadService, FollowUpService, DashboardService, AuthService, JalaliDateService
-app/Models              ALL SQL lives here (prepared statements only)
-app/Views               plain PHP templates (no SQL, everything escaped with e())
-config/  database/  storage/  tests/
-```
-Tables: `users`, `pipeline_stages`, `leads`, `follow_ups`, `activities` (+ FK cascade rules and the required indexes — see `database/schema.sql`).
-
-### Business rules worth knowing
-* **Stage ⇄ status:** a lead in the final stage (`WON_LOST`) must be `won` or `lost` (+ optional `lost_reason`); any other stage means `active`. Closing a lead cancels its pending follow-ups; re-opening it makes it active again.
-* **Follow-up consistency:** `leads.next_follow_up_at` always equals the earliest *pending* follow-up. Editing that field on the lead form reschedules (or creates / cancels) that follow-up; completing/cancelling/creating follow-ups re-syncs the lead. Re-assigning a lead moves its pending follow-ups to the new owner. Everything runs in DB transactions.
-* **Follow-up buckets** (mutually exclusive): *overdue* = pending and time < now · *today* = pending, now ≤ time ≤ end of today · *upcoming* = pending, after today.
-* **Customers** have no table in the spec: a customer is a phone number found in `leads`, with all of its requests (history). "Customers" = those with at least one won deal.
-* **Dates:** stored as Gregorian `DATE/DATETIME`; `JalaliDateService` converts both ways (exact break-table algorithm, no extension needed). Inputs accept Persian/Arabic/Latin digits; times default to 09:00 when only a date is given.
-* **Pipeline stage titles** can be renamed in Settings (admin); the English `stage_key`s never change.
-
-## 8. Security checklist (implemented)
-PDO real prepared statements everywhere · CSRF token on every non-GET request (forms + AJAX header) · output escaping (`e()`) · strict CSP (no inline JS) + X-Frame-Options/nosniff/Referrer-Policy · `password_hash()` (bcrypt, auto-rehash) · session ID regenerated on login/logout, HttpOnly + SameSite=Lax (+Secure on HTTPS) cookies, idle timeout · login throttling (5 failures / 10 min per IP+username, file based) and a generic error message · role checks on every protected route · errors logged to `storage/logs`, never shown (`debug=false`) · config/app/core/storage folders denied by `.htaccess` · open-redirect-safe post-login target.
-
-## 9. Tests
+## نصب سریع
 ```bash
-php tests/jalali_test.php                       # date conversion: reference dates, validation, 200 years vs ICU
-tests/smoke_test.sh http://127.0.0.1:8080       # end-to-end checks on a running install with demo data (login, pages, roles, CSRF, pipeline rules)
+cp .env.example .env            # سپس مقدارها (DB_*، APP_URL، ...) را ویرایش کنید
+php bin/migrate.php             # ساخت/به‌روزرسانی جدول‌ها (غیرمخرب)
+php bin/create-admin.php --username=owner --name="نام مدیر"   # ساخت مدیر کل اولیه (رمز تصادفی چاپ می‌شود)
+```
+سپس ریشه‌ی وب را روی پوشه‌ی `public/` بگذارید. جزئیات (هاست اشتراکی بدون CLI، XAMPP، Nginx، SSL): [docs/DEPLOY.md](docs/DEPLOY.md).
+
+برای توسعه/دمو (فقط روی پایگاه‌داده‌ی **خالی** و هرگز روی تولید):
+```bash
+php bin/migrate.php seed        # کاربران و داده‌ی نمونه
+php -S 127.0.0.1:8080 -t public
+```
+رمز حساب‌های دمو در مخزن ذخیره نمی‌شود؛ با `php bin/set-password.php --username=admin` رمز دلخواه بگذارید.
+
+## پیکربندی
+همه‌ی تنظیمات محیطی در فایل `.env` است (در Git ردیابی نمی‌شود). الگوی کامل: `.env.example`. مهم‌ها: `APP_URL`, `APP_ENV`, `APP_DEBUG` (در تولید `false`), `DEPLOYMENT_MODE` (`dedicated|saas`), `DB_*`, `TRUST_PROXY`.
+
+## ساختار پروژه
+```
+public/            تنها پوشه‌ی قابل‌دسترس از وب (front controller: index.php)
+core/              هسته: Router، View، Database(PDO)، Auth، Validator، Csrf، Session، Env، Migrator ...
+app/Controllers    کنترلرها (نازک)      app/Services    قوانین کسب‌وکار (تراکنش‌ها)
+app/Models         تمام SQL فقط اینجا   app/Views       قالب‌ها (بدون SQL، خروجی escape‌شده)
+config/            پیکربندی (از .env می‌خواند)      routes/   مسیرها
+database/          schema.sql ، seed.sql (دمو) ، migrations/
+bin/               ابزارهای CLI: migrate، create-admin، set-password
+tests/             تست‌های خودکار     docs/   مستندات فارسی
 ```
 
-## 10. Customising for a new client
-Edit `config/app.php` (name, company, currency, time zone), `config/labels.php` (Persian labels for sources / request types / roles…), brand colours at the top of `public/assets/css/app.css`, then re-seed with the client's own data.
+## تست‌ها
+```bash
+# ساخت یک پایگاه‌داده‌ی تست (نامش باید شامل «test» باشد) و اجرای تست‌ها:
+TEST_DB_NAME=siarem_test TEST_DB_USER=... TEST_DB_PASS=... php tests/run.php     # تست واحد + یکپارچگی (۲۶ تست)
+php tests/jalali_test.php                                                         # تبدیل تاریخ شمسی
+SMOKE_ADMIN_PW=... SMOKE_MANAGER_PW=... SMOKE_SALES_PW=... tests/smoke_test.sh http://127.0.0.1:8080
+```
 
-## 11. Credits / licences
-Bootstrap 5.3 (MIT), Bootstrap Icons (MIT), Chart.js 4 (MIT), Vazirmatn font (SIL OFL 1.1) — licence files are next to the vendored assets.
+## مستندات
+[ممیزی فنی](docs/AUDIT.md) · [استقرار](docs/DEPLOY.md) · [ارتقا](docs/UPGRADE.md) · [پشتیبان‌گیری و بازیابی](docs/BACKUP.md) · [نقشه‌ی راه](docs/ROADMAP.md)
+
+## مجوزهای شخص ثالث
+Bootstrap 5.3 (MIT)، Bootstrap Icons (MIT)، Chart.js 4 (MIT)، وزیرمتن (SIL OFL 1.1) — فایل‌های مجوز کنار دارایی‌ها در `public/assets/vendor/` است.
