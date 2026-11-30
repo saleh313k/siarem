@@ -1,0 +1,18 @@
+# ---------------------------------------------------------------------
+# FALLBACK for hosting where the document root CANNOT be set to /public.
+# All requests are internally rewritten into /public, and app/, config/,
+# core/, database/, routes/ and storage/ are denied by their own .htaccess
+# files. Set 'base_url' in config/app.php to the sub-folder (e.g. '/crm').
+# If you CAN set the document root to /public, this file is not used.
+# ---------------------------------------------------------------------
+Options -Indexes
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^$ public/ [L]
+    RewriteRule ^(?!public/)(.*)$ public/$1 [L]
+</IfModule>
+<FilesMatch "\.(sql|md|log|bak|env|ini|json|lock)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+</FilesMatch>

@@ -1,0 +1,38 @@
+<?php
+/**
+ * Persian display labels. Database values and internal keys stay English;
+ * only these labels are shown in the interface.
+ */
+return [
+    'lead_sources' => [
+        'Website' => 'وب‌سایت', 'WhatsApp' => 'واتس‌اپ', 'Phone' => 'تماس تلفنی',
+        'Instagram' => 'اینستاگرام', 'LinkedIn' => 'لینکدین', 'Referral' => 'معرفی مشتری',
+        'Advertisement' => 'تبلیغات', 'Other' => 'سایر',
+    ],
+    'request_types' => [
+        'Website Development' => 'طراحی و توسعه وب‌سایت', 'CRM Implementation' => 'پیاده‌سازی CRM',
+        'Digital Marketing' => 'دیجیتال مارکتینگ', 'Business Automation' => 'اتوماسیون کسب‌وکار',
+        'Mobile Application' => 'اپلیکیشن موبایل', 'Technical Support' => 'پشتیبانی فنی',
+        'Consultation' => 'مشاوره', 'Other' => 'سایر',
+    ],
+    'priorities' => ['low' => 'کم', 'medium' => 'متوسط', 'high' => 'زیاد'],
+    'lead_statuses' => ['active' => 'فعال', 'won' => 'برنده', 'lost' => 'از دست رفته'],
+    'followup_statuses' => ['pending' => 'در انتظار', 'completed' => 'انجام‌شده', 'cancelled' => 'لغو‌شده'],
+    'activity_types' => [
+        'note' => 'یادداشت', 'call' => 'تماس', 'email' => 'ایمیل', 'meeting' => 'جلسه',
+        'status_change' => 'تغییر وضعیت', 'follow_up' => 'پیگیری',
+    ],
+    'roles' => ['admin' => 'مدیر کل', 'manager' => 'مدیر فروش', 'sales' => 'کارشناس فروش'],
+
+    // Bootstrap colour names used for badges
+    'colors' => [
+        'priorities'        => ['low' => 'secondary', 'medium' => 'warning', 'high' => 'danger'],
+        'lead_statuses'     => ['active' => 'primary', 'won' => 'success', 'lost' => 'danger'],
+        'followup_statuses' => ['pending' => 'warning', 'completed' => 'success', 'cancelled' => 'secondary'],
+        'roles'             => ['admin' => 'dark', 'manager' => 'primary', 'sales' => 'info'],
+    ],
+    'activity_icons' => [
+        'note' => 'bi-journal-text', 'call' => 'bi-telephone', 'email' => 'bi-envelope',
+        'meeting' => 'bi-people', 'status_change' => 'bi-arrow-left-right', 'follow_up' => 'bi-bell',
+    ],
+];
