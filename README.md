@@ -35,13 +35,7 @@ Verify after install that `https://your-site/crm/config/database.php` returns **
 
 Local development: `php -S 127.0.0.1:8080 -t public`
 
-## 4. Demo logins  (**change these before showing the app to anyone else!**)
-| Role | Username | Password |
-|---|---|---|
-| Admin (full access) | `admin` | `Admin@12345` |
-| Manager | `manager` | `Manager@12345` |
-| Sales rep 1 | `sales1` | `Sales@12345` |
-| Sales rep 2 | `sales2` | `Sales@12345` |
+## 4. Demo logins  
 
 **Changing credentials:** log in → *تنظیمات (Settings)* → *تغییر رمز عبور*; admins/managers can also reset others from *کاربران (Users)*. For a real deployment delete the demo users (or at least change every password) and create your own admin.
 
