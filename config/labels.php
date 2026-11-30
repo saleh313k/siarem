@@ -22,6 +22,13 @@ return [
         'note' => 'یادداشت', 'call' => 'تماس', 'email' => 'ایمیل', 'meeting' => 'جلسه',
         'status_change' => 'تغییر وضعیت', 'follow_up' => 'پیگیری',
     ],
+    'audit_actions' => [
+        'login.success' => 'ورود موفق', 'login.failed' => 'ورود ناموفق', 'login.locked' => 'قفل موقت ورود', 'logout' => 'خروج',
+        'lead.created' => 'ایجاد سرنخ', 'lead.updated' => 'ویرایش سرنخ', 'lead.deleted' => 'حذف سرنخ', 'lead.stage_changed' => 'تغییر مرحله سرنخ',
+        'followup.deleted' => 'حذف پیگیری',
+        'user.created' => 'ایجاد کاربر', 'user.updated' => 'ویرایش کاربر', 'user.toggled' => 'فعال/غیرفعال کردن کاربر', 'user.deleted' => 'حذف کاربر',
+        'password.changed' => 'تغییر رمز عبور', 'profile.updated' => 'ویرایش پروفایل', 'stages.updated' => 'ویرایش عناوین مراحل',
+    ],
     'roles' => ['admin' => 'مدیر کل', 'manager' => 'مدیر فروش', 'sales' => 'کارشناس فروش'],
 
     // Bootstrap colour names used for badges

@@ -88,6 +88,7 @@ final class LeadService
             ] + $state);
 
             $this->activities->add($id, (int)$user['id'], 'note', 'سرنخ جدید در سیستم ثبت شد.');
+            AuditService::log('lead.created', 'lead', $id, ['customer' => $d['customer_name']], $user);
             if ($state['status'] !== 'active') {
                 $this->activities->add($id, (int)$user['id'], 'status_change', $this->closeText($stage, $state));
             } elseif ($next !== null) {
@@ -134,6 +135,7 @@ final class LeadService
 
             $this->leads->update($id, $fields + ['pipeline_stage_id' => (int)$stage['id'], 'assigned_to' => $assigned] + $state);
             $actor = (int)$user['id'];
+            AuditService::log('lead.updated', 'lead', $id, ['customer' => $d['customer_name']], $user);
 
             if ((int)$old['pipeline_stage_id'] !== (int)$stage['id'] || $old['status'] !== $state['status']) {
                 $this->activities->add($id, $actor, 'status_change', $this->transitionText($old, $stage, $state));
@@ -173,6 +175,7 @@ final class LeadService
             Response::abort(403);
         }
         $lead = $this->leads->find($id) ?? Response::abort(404);
+        AuditService::log('lead.deleted', 'lead', (int)$lead['id'], ['customer' => $lead['customer_name'], 'phone' => $lead['phone']], $user);
         $this->leads->delete((int)$lead['id']); // follow_ups + activities removed by ON DELETE CASCADE
     }
 
@@ -200,6 +203,7 @@ final class LeadService
 
             $this->leads->update($leadId, ['pipeline_stage_id' => $stageId] + $state);
             $this->activities->add($leadId, (int)$user['id'], 'status_change', $this->transitionText($old, $stage, $state));
+            AuditService::log('lead.stage_changed', 'lead', $leadId, ['from' => $old['stage_key'], 'to' => $stage['stage_key'], 'status' => $state['status']], $user);
 
             if ($state['status'] !== 'active') {
                 $n = $this->followUps->cancelPending($leadId);

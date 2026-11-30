@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 
+use App\Controllers\AuditController;
 use App\Controllers\AuthController;
 use App\Controllers\CustomerController;
 use App\Controllers\DashboardController;
@@ -59,6 +60,9 @@ return static function (Router $r): void {
         $r->put('/settings/profile', [SettingsController::class, 'updateProfile'], 'settings.profile');
         $r->put('/settings/password', [SettingsController::class, 'updatePassword'], 'settings.password');
         $r->put('/settings/stages', [SettingsController::class, 'updateStages'], 'settings.stages', ['role:admin']);
+
+        // گزارش رویدادها (فقط مدیر کل)
+        $r->get('/audit', [AuditController::class, 'index'], 'audit.index', ['role:admin']);
 
         // users (admin + manager; managers are limited to sales users in the controller)
         $r->group(['prefix' => '/users', 'middleware' => ['role:admin,manager']], static function (Router $r): void {

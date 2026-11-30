@@ -118,6 +118,7 @@ final class FollowUpService
     {
         $this->db->transaction(function () use ($id, $actor) {
             $f = $this->followUps->findDetailed($id) ?? throw new BusinessException('پیگیری پیدا نشد.');
+            AuditService::log('followup.deleted', 'follow_up', $id, ['lead_id' => (int)$f['lead_id']], $actor);
             $this->followUps->delete($id);
             $this->activities->add((int)$f['lead_id'], (int)$actor['id'], 'follow_up',
                 'یک پیگیری (' . $this->dates->format($f['follow_up_at'], true) . ') حذف شد.');
