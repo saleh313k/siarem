@@ -15,7 +15,7 @@ final class SettingsController extends Controller
     {
         $this->authorize('settings.profile');
         return $this->view('settings/index', [
-            'title' => 'تنظیمات', 'me' => $this->user(), 'stages' => (new PipelineStage())->ordered(),
+            'title' => 'تنظیمات', 'me' => $this->user(), 'tenantSettings' => (new \App\Models\TenantSetting())->all(), 'stages' => (new PipelineStage())->ordered(),
             'canEditStages' => \Core\Auth::hasRole('admin'),
             'system' => [
                 'php' => PHP_VERSION, 'timezone' => date_default_timezone_get(), 'app' => config('app.name'), 'company' => config('app.company'),
@@ -52,6 +52,19 @@ final class SettingsController extends Controller
         AuditService::log('password.changed', 'user', (int)$me['id']);
         \Core\Session::regenerate();
         $this->flash('success', 'رمز عبور با موفقیت تغییر کرد.');
+        $this->redirect($back);
+    }
+
+    /** مدیر کل: نام نمایشی شرکت و واحد پول این مستأجر. */
+    public function updateCompany(): never
+    {
+        $back = $this->route('settings.index') . '#company';
+        $d = $this->validated(['company_name' => 'required|min:2|max:150', 'currency' => 'required|min:1|max:20'], ['company_name' => 'نام شرکت', 'currency' => 'واحد پول'], $back);
+        $s = new \App\Models\TenantSetting();
+        $s->set('company_name', $d['company_name']);
+        $s->set('currency', $d['currency']);
+        AuditService::log('settings.updated', 'tenant', (int)\Core\TenantContext::id(), ['company_name' => $d['company_name'], 'currency' => $d['currency']]);
+        $this->flash('success', 'اطلاعات شرکت ذخیره شد.');
         $this->redirect($back);
     }
 

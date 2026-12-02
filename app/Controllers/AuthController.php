@@ -17,13 +17,13 @@ final class AuthController extends Controller
     public function login(): never
     {
         $data = $this->validated(
-            ['username' => 'required|max:50', 'password' => 'required|max:200'],
-            ['username' => 'نام کاربری', 'password' => 'رمز عبور'],
+            ['username' => 'required|max:50', 'password' => 'required|max:200', 'tenant' => (is_saas() ? 'required' : 'nullable') . '|max:40'],
+            ['username' => 'نام کاربری', 'password' => 'رمز عبور', 'tenant' => 'کد شرکت'],
             $this->route('login')
         );
-        $result = (new AuthService())->attempt($data['username'], $data['password'], $this->request->ip());
+        $result = (new AuthService())->attempt($data['username'], $data['password'], $this->request->ip(), $data['tenant'] ?? null);
         if (!$result['ok']) {
-            $this->failWith($this->route('login'), ['username' => $result['message']], ['username' => $data['username']]);
+            $this->failWith($this->route('login'), ['username' => $result['message']], ['username' => $data['username'], 'tenant' => $data['tenant'] ?? '']);
         }
         // Only same-site paths may be used as the post-login target (no open redirect).
         $intended = Session::get('intended');

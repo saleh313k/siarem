@@ -2,12 +2,13 @@
 declare(strict_types=1);
 /**
  * ساخت مدیر کل اولیه روی نصب تازه (بدون داده‌ی دمو):
- *   php bin/create-admin.php --username=owner --name="نام مدیر" [--email=a@b.ir] [--password=...]
+ *   php bin/create-admin.php --username=owner --name="نام مدیر" [--email=a@b.ir] [--password=...] [--tenant=slug]
+ * بدون --tenant: مستأجر پیش‌فرض نصب (نصب اختصاصی).
  * اگر --password داده نشود، یک رمز تصادفی قوی ساخته و فقط یک‌بار نمایش داده می‌شود.
  */
 require __DIR__ . '/bootstrap.php';
 
-$opts = getopt('', ['username:', 'name:', 'email::', 'password::']);
+$opts = getopt('', ['username:', 'name:', 'email::', 'password::', 'tenant::']);
 if (empty($opts['username']) || empty($opts['name'])) {
     fwrite(STDERR, "استفاده: php bin/create-admin.php --username=owner --name=\"نام مدیر\" [--email=..] [--password=..]\n");
     exit(1);
@@ -23,12 +24,19 @@ if (strlen($password) < 8 || !preg_match('/[A-Za-z]/', $password) || !preg_match
 }
 $pdo = Core\Migrator::connect();
 (new Core\Migrator($pdo, BASE_PATH . '/database/migrations'))->migrate();
-$exists = $pdo->prepare('SELECT COUNT(*) FROM users WHERE username = ?');
-$exists->execute([$opts['username']]);
+$tq = $pdo->prepare($opts['tenant'] ?? null ? 'SELECT id FROM tenants WHERE slug = ?' : 'SELECT id FROM tenants ORDER BY id LIMIT 1');
+$tq->execute(isset($opts['tenant']) ? [$opts['tenant']] : []);
+$tenantId = (int)$tq->fetchColumn();
+if ($tenantId < 1) {
+    fwrite(STDERR, "مستأجر پیدا نشد.\n");
+    exit(1);
+}
+$exists = $pdo->prepare('SELECT COUNT(*) FROM users WHERE tenant_id = ? AND username = ?');
+$exists->execute([$tenantId, $opts['username']]);
 if ((int)$exists->fetchColumn() > 0) {
     fwrite(STDERR, "این نام کاربری قبلاً وجود دارد.\n");
     exit(1);
 }
-$pdo->prepare("INSERT INTO users (full_name, username, email, password, role, is_active) VALUES (?,?,?,?, 'admin', 1)")
-    ->execute([$opts['name'], $opts['username'], ($opts['email'] ?? '') ?: null, password_hash($password, PASSWORD_DEFAULT)]);
+$pdo->prepare("INSERT INTO users (tenant_id, full_name, username, email, password, role, is_active) VALUES (?,?,?,?,?, 'admin', 1)")
+    ->execute([$tenantId, $opts['name'], $opts['username'], ($opts['email'] ?? '') ?: null, password_hash($password, PASSWORD_DEFAULT)]);
 echo "مدیر کل ساخته شد.\nنام کاربری: {$opts['username']}\n" . (isset($opts['password']) ? '' : "رمز عبور: $password\n(این رمز دیگر نمایش داده نمی‌شود؛ پس از اولین ورود تغییرش دهید.)\n");

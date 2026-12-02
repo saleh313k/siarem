@@ -8,6 +8,8 @@ use App\Controllers\DashboardController;
 use App\Controllers\FollowUpController;
 use App\Controllers\LeadController;
 use App\Controllers\PipelineController;
+use App\Controllers\PlatformController;
+use App\Controllers\RegisterController;
 use App\Controllers\SettingsController;
 use App\Controllers\UserController;
 use Core\Response;
@@ -21,6 +23,21 @@ return static function (Router $r): void {
     // --- guests -------------------------------------------------------------
     $r->get('/login', [AuthController::class, 'showLogin'], 'login', ['guest']);
     $r->post('/login', [AuthController::class, 'login'], 'login.attempt', ['guest']);
+
+    // --- ثبت‌نام عمومی شرکت (SaaS + REGISTRATION_ENABLED) -------------------
+    $r->get('/register', [RegisterController::class, 'show'], 'register', ['guest', 'saas']);
+    $r->post('/register', [RegisterController::class, 'store'], 'register.store', ['guest', 'saas']);
+
+    // --- پنل پلتفرم (فقط SaaS؛ بدون زمینه‌ی مستأجر) --------------------------
+    $r->get('/platform/login', [PlatformController::class, 'showLogin'], 'platform.login', ['saas']);
+    $r->post('/platform/login', [PlatformController::class, 'login'], 'platform.login.attempt', ['saas']);
+    $r->group(['prefix' => '/platform', 'middleware' => ['saas', 'platform']], static function (Router $r): void {
+        $r->post('/logout', [PlatformController::class, 'logout'], 'platform.logout');
+        $r->get('', [PlatformController::class, 'index'], 'platform.index');
+        $r->get('/tenants/create', [PlatformController::class, 'create'], 'platform.tenants.create');
+        $r->post('/tenants', [PlatformController::class, 'store'], 'platform.tenants.store');
+        $r->post('/tenants/{id}/status', [PlatformController::class, 'setStatus'], 'platform.tenants.status');
+    });
 
     // --- authenticated ------------------------------------------------------
     $r->group(['middleware' => ['auth']], static function (Router $r): void {
@@ -59,6 +76,7 @@ return static function (Router $r): void {
         $r->get('/settings', [SettingsController::class, 'index'], 'settings.index');
         $r->put('/settings/profile', [SettingsController::class, 'updateProfile'], 'settings.profile');
         $r->put('/settings/password', [SettingsController::class, 'updatePassword'], 'settings.password');
+        $r->put('/settings/company', [SettingsController::class, 'updateCompany'], 'settings.company', ['role:admin']);
         $r->put('/settings/stages', [SettingsController::class, 'updateStages'], 'settings.stages', ['role:admin']);
 
         // گزارش رویدادها (فقط مدیر کل)

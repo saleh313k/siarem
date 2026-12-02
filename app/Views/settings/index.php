@@ -28,6 +28,17 @@
     </div>
 
     <div class="col-lg-6">
+        <?php if ($canEditStages): ?>
+        <div class="card mb-3" id="company"><div class="card-header">اطلاعات شرکت</div>
+            <form method="post" action="<?= e(route('settings.company')) ?>" class="card-body row g-3" novalidate>
+                <?= csrf_field() ?><?= method_field('PUT') ?>
+                <div class="col-md-8"><label class="form-label">نام نمایشی شرکت</label>
+                    <input class="form-control<?= invalid_class('company_name') ?>" name="company_name" value="<?= e(old('company_name', $tenantSettings['company_name'] ?? '')) ?>"><?= field_error('company_name') ?></div>
+                <div class="col-md-4"><label class="form-label">واحد پول</label>
+                    <input class="form-control<?= invalid_class('currency') ?>" name="currency" value="<?= e(old('currency', $tenantSettings['currency'] ?? config('app.currency'))) ?>"><?= field_error('currency') ?></div>
+                <div class="col-12"><button class="btn btn-primary">ذخیره اطلاعات شرکت</button></div>
+            </form></div>
+        <?php endif; ?>
         <div class="card mb-3" id="stages"><div class="card-header">مراحل قیف فروش</div>
             <?php if ($canEditStages): ?>
             <form method="post" action="<?= e(route('settings.stages')) ?>" class="card-body" novalidate>
