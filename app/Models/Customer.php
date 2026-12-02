@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use Core\Database;
+use Core\TenantContext;
 
 /**
  * "Customers" are not a separate table: a customer is every distinct phone number
@@ -26,10 +27,10 @@ final class Customer
                           SUM(status = 'won') AS won_count, SUM(status = 'active') AS active_count,
                           COALESCE(SUM(CASE WHEN status = 'won' THEN estimated_value END), 0) AS won_value,
                           MAX(created_at) AS last_created
-                   FROM leads";
-        $params = [];
+                   FROM leads WHERE tenant_id = ?";
+        $params = [TenantContext::id()];
         if ($scope !== null) {
-            $inner .= ' WHERE assigned_to = ?';
+            $inner .= ' AND assigned_to = ?';
             $params[] = $scope;
         }
         $inner .= ' GROUP BY phone';
@@ -40,10 +41,10 @@ final class Customer
             $inner .= " HAVING SUM(status = 'won') = 0";
         }
 
-        $where = '1=1';
+        $where = 'l.tenant_id = ' . (int)TenantContext::id();   // عدد صحیح تأییدشده از زمینه‌ی سرور
         if (($f['q'] ?? '') !== '') {
             $like = '%' . addcslashes((string)$f['q'], '%_\\') . '%';
-            $where = '(l.customer_name LIKE ? OR l.company_name LIKE ? OR l.phone LIKE ? OR l.email LIKE ?)';
+            $where .= ' AND (l.customer_name LIKE ? OR l.company_name LIKE ? OR l.phone LIKE ? OR l.email LIKE ?)';
             array_push($params, $like, $like, $like, $like);
         }
         return [$inner, $where, $params];
@@ -71,9 +72,9 @@ final class Customer
     public function leadsOf(string $phone, ?int $scope): array
     {
         $sql = 'SELECT l.*, s.title_fa AS stage_title, s.stage_key, s.is_final, u.full_name AS assignee_name
-                FROM leads l JOIN pipeline_stages s ON s.id = l.pipeline_stage_id
-                LEFT JOIN users u ON u.id = l.assigned_to WHERE l.phone = ?';
-        $params = [$phone];
+                FROM leads l JOIN pipeline_stages s ON s.id = l.pipeline_stage_id AND s.tenant_id = l.tenant_id
+                LEFT JOIN users u ON u.id = l.assigned_to AND u.tenant_id = l.tenant_id WHERE l.tenant_id = ? AND l.phone = ?';
+        $params = [TenantContext::id(), $phone];
         if ($scope !== null) {
             $sql .= ' AND l.assigned_to = ?';
             $params[] = $scope;

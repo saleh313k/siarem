@@ -15,6 +15,9 @@ use App\Services\JalaliDateService;
  */
 final class Validator
 {
+    /** جدول‌های متعلق به مستأجر: قاعده‌های unique/exists خودکار با tenant_id جاری محدود می‌شوند. */
+    private const TENANT_TABLES = ['users', 'leads', 'follow_ups', 'activities', 'pipeline_stages'];
+
     private array $errors = [];
     private array $validated = [];
 
@@ -126,6 +129,10 @@ final class Validator
                 $this->assertIdent($table, $col);
                 $sql = "SELECT COUNT(*) FROM `$table` WHERE `$col` = ?";
                 $params = [$value];
+                if (in_array($table, self::TENANT_TABLES, true)) {
+                    $sql .= ' AND tenant_id = ?';
+                    $params[] = TenantContext::id();   // بدون زمینه‌ی مستأجر استثنا می‌دهد (fail closed)
+                }
                 if ($except !== '') {
                     $sql .= ' AND id <> ?';
                     $params[] = (int)$except;
@@ -134,7 +141,13 @@ final class Validator
             case 'exists':
                 [$table, $col] = array_pad(explode(',', $arg), 2, 'id');
                 $this->assertIdent($table, $col);
-                return (int)Database::getInstance()->fetchColumn("SELECT COUNT(*) FROM `$table` WHERE `$col` = ?", [$value]) > 0
+                $sql = "SELECT COUNT(*) FROM `$table` WHERE `$col` = ?";
+                $params = [$value];
+                if (in_array($table, self::TENANT_TABLES, true)) {
+                    $sql .= ' AND tenant_id = ?';
+                    $params[] = TenantContext::id();
+                }
+                return (int)Database::getInstance()->fetchColumn($sql, $params) > 0
                     ? true : $this->fail($field, 'invalid');
         }
         throw new \InvalidArgumentException("Unknown validation rule: $rule");

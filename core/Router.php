@@ -132,6 +132,19 @@ final class Router
                     Response::redirect(self::url('dashboard'));
                 }
                 break;
+            case 'saas':
+                if (App::config('app.deployment') !== 'saas') {
+                    Response::abort(404);
+                }
+                break;
+            case 'platform':
+                if (!PlatformAuth::check()) {
+                    if ($request->wantsJson()) {
+                        Response::json(['ok' => false, 'message' => 'ورود مدیر پلتفرم لازم است.'], 401);
+                    }
+                    Response::redirect(self::url('platform.login'));
+                }
+                break;
             case 'role':
                 if (!Auth::hasRole(...explode(',', $arg))) {
                     Response::abort(403);

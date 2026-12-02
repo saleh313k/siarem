@@ -24,6 +24,8 @@ if (!function_exists('e')) {
 /** مقدار متغیر محیطی (.env). */
 function env(string $key, mixed $default = null): mixed { return \Core\Env::get($key, $default); }
 
+function is_saas(): bool { return config('app.deployment') === 'saas'; }
+
 function config(string $key, mixed $default = null): mixed { return App::config($key, $default); }
 
 /** Absolute URL path inside the app (handles sub-folder installs). */
@@ -81,7 +83,7 @@ function number_fa(int|float|string|null $n, int $decimals = 0): string
 
 function money(int|float|string|null $amount): string
 {
-    return number_fa($amount) . ' ' . config('app.currency', 'تومان');
+    return number_fa($amount) . ' ' . \Core\App::runtime('currency', config('app.currency', 'تومان'));
 }
 
 /** Compact money for cards: 1.5 میلیارد / 45 میلیون. */
@@ -89,10 +91,10 @@ function money_short(int|float|string|null $amount): string
 {
     $v = (float)($amount ?? 0);
     if ($v >= 1_000_000_000) {
-        return fa_num(rtrim(rtrim(number_format($v / 1_000_000_000, 1, '.', ''), '0'), '.')) . ' میلیارد ' . config('app.currency');
+        return fa_num(rtrim(rtrim(number_format($v / 1_000_000_000, 1, '.', ''), '0'), '.')) . ' میلیارد ' . \Core\App::runtime('currency', config('app.currency'));
     }
     if ($v >= 1_000_000) {
-        return fa_num(rtrim(rtrim(number_format($v / 1_000_000, 1, '.', ''), '0'), '.')) . ' میلیون ' . config('app.currency');
+        return fa_num(rtrim(rtrim(number_format($v / 1_000_000, 1, '.', ''), '0'), '.')) . ' میلیون ' . \Core\App::runtime('currency', config('app.currency'));
     }
     return money($v);
 }
