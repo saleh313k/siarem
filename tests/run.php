@@ -25,6 +25,7 @@ if (!str_contains((string)Core\App::config('database.database'), 'test')) {
 }
 date_default_timezone_set((string)Core\App::config('app.timezone'));
 $_SESSION = [];
+Core\TenantContext::set(1);   // مستأجر پیش‌فرض برای تست‌ها؛ تست‌های چندمستأجری خودشان تغییر می‌دهند
 
 require __DIR__ . '/TestRunner.php';
 
@@ -32,9 +33,11 @@ require __DIR__ . '/TestRunner.php';
 $pdo = Core\Migrator::connect();
 (new Core\Migrator($pdo, BASE_PATH . '/database/migrations'))->migrate();
 $pdo->exec('SET FOREIGN_KEY_CHECKS=0');
-foreach (['audit_logs', 'activities', 'follow_ups', 'leads', 'users'] as $t) {
+foreach (['audit_logs', 'activities', 'follow_ups', 'leads', 'users', 'tenant_settings', 'platform_admins'] as $t) {
     $pdo->exec("TRUNCATE TABLE `$t`");
 }
+$pdo->exec('DELETE FROM pipeline_stages WHERE tenant_id <> 1');
+$pdo->exec('DELETE FROM tenants WHERE id <> 1');
 $pdo->exec('SET FOREIGN_KEY_CHECKS=1');
 foreach (glob(BASE_PATH . '/storage/cache/login_*.json') ?: [] as $f) { @unlink($f); }
 
