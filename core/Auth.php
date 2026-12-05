@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace Core;
 
+use App\Models\Tenant;
 use App\Models\User;
 
 /**
@@ -13,6 +14,7 @@ use App\Models\User;
 final class Auth
 {
     private static ?array $user = null;
+    private static ?array $tenant = null;
     private static bool $resolved = false;
 
     /** Permission matrix. '*' = everything (admin). */
@@ -38,15 +40,26 @@ final class Auth
         }
         self::$resolved = true;
         $id = Session::get('auth_user_id');
-        if (!$id) {
+        $tid = Session::get('auth_tenant_id');
+        if (!$id || !$tid) {
             return null;
         }
-        $user = (new User())->find((int)$id);
+        // مستأجر باید وجود داشته باشد و فعال باشد؛ در غیر این صورت نشست بسته می‌شود
+        $tenant = (new Tenant())->find((int)$tid);
+        if ($tenant === null || $tenant['status'] !== 'active') {
+            Session::clear();
+            Session::flash('toast_error', 'حساب سازمان شما غیرفعال است. با پشتیبانی تماس بگیرید.');
+            return null;
+        }
+        TenantContext::set((int)$tid);          // تنها نقطه‌ی تعیین مستأجر در درخواست‌های احرازهویت‌شده
+        $user = (new User())->find((int)$id);   // find مدل، با tenant_id محدود است
         if ($user === null || (int)$user['is_active'] !== 1) {
             Session::clear();
+            TenantContext::clear();
             return null;
         }
         unset($user['password']);
+        self::$tenant = $tenant;
         return self::$user = $user;
     }
 
@@ -54,7 +67,15 @@ final class Auth
     public static function reset(): void
     {
         self::$user = null;
+        self::$tenant = null;
         self::$resolved = false;
+    }
+
+    /** مستأجر کاربر جاری. */
+    public static function tenant(): ?array
+    {
+        self::user();
+        return self::$tenant;
     }
 
     public static function check(): bool { return self::user() !== null; }
@@ -65,8 +86,11 @@ final class Auth
         Session::regenerate();      // prevent session fixation
         Csrf::regenerate();
         Session::set('auth_user_id', (int)$user['id']);
+        Session::set('auth_tenant_id', (int)$user['tenant_id']);
+        TenantContext::set((int)$user['tenant_id']);
         unset($user['password']);
         self::$user = $user;
+        self::$tenant = (new Tenant())->find((int)$user['tenant_id']);
         self::$resolved = true;
     }
 
@@ -75,7 +99,9 @@ final class Auth
         Session::clear();
         Session::regenerate();
         Csrf::regenerate();
+        TenantContext::clear();
         self::$user = null;
+        self::$tenant = null;
         self::$resolved = true;
     }
 

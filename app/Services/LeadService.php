@@ -73,6 +73,7 @@ final class LeadService
             $stage = $this->stages->find((int)$d['pipeline_stage_id']) ?? throw new BusinessException('مرحله انتخاب‌شده معتبر نیست.', 'pipeline_stage_id');
             $state = $this->resolveState($stage, $d['outcome'] ?? null, $d['loss_reason'] ?? null, null);
             $assigned = $user['role'] === 'sales' ? (int)$user['id'] : ($d['assigned_to'] ?: null);
+            $this->assertAssignable($assigned);
             $next = $d['next_follow_up_at'] ?? null;
             if ($next !== null && $state['status'] === 'active') {
                 $this->assertNotPast($next);
@@ -118,6 +119,7 @@ final class LeadService
             $assigned = (int)($old['assigned_to'] ?? 0) ?: null;
             if (\Core\Auth::can('leads.assign')) {
                 $assigned = $d['assigned_to'] ?: null;
+                $this->assertAssignable($assigned);
             }
 
             $fields = [
@@ -268,6 +270,14 @@ final class LeadService
     private function closeText(array $stage, array $state): string
     {
         return 'سرنخ در مرحله «' . $stage['title_fa'] . '» با نتیجه «' . label('lead_statuses', $state['status']) . '» ثبت شد.';
+    }
+
+    /** مسئول پیگیری باید کاربری از همین مستأجر باشد (User::find با tenant_id محدود است). */
+    private function assertAssignable(?int $userId): void
+    {
+        if ($userId !== null && (new \App\Models\User())->find((int)$userId) === null) {
+            throw new BusinessException('کاربر انتخاب‌شده معتبر نیست.', 'assigned_to');
+        }
     }
 
     private function assertNotPast(string $datetime): void

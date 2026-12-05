@@ -25,7 +25,7 @@ $leadsOpen = is_path('/leads', '/customers');
                 <span class="brand-mark"><i class="bi bi-people-fill"></i></span>
                 <span>
                     <strong class="d-block">سامانه CRM</strong>
-                    <small class="opacity-75"><?= e(config('app.company')) ?></small>
+                    <small class="opacity-75"><?= e($companyName ?? config('app.company')) ?></small>
                 </span>
             </a>
             <button type="button" class="btn-close btn-close-white d-lg-none" data-bs-dismiss="offcanvas" data-bs-target="#sidebar" aria-label="بستن"></button>
@@ -108,7 +108,7 @@ $leadsOpen = is_path('/leads', '/customers');
             <?= $content ?>
         </main>
 
-        <footer class="app-footer">© <?= e(fa_num(substr(dates()->format(date('Y-m-d'), false, false), 0, 4))) ?> <?= e(config('app.company')) ?> — نسخه نمایشی</footer>
+        <footer class="app-footer">© <?= e(fa_num(substr(dates()->format(date('Y-m-d'), false, false), 0, 4))) ?> <?= e($companyName ?? config('app.company')) ?> — نسخه نمایشی</footer>
     </div>
 </div>
 

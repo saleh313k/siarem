@@ -28,6 +28,8 @@ final class TestRunner
             $db?->rollBack();
             Core\Auth::reset();
             $_SESSION = [];
+            Core\TenantContext::set(1);
+            Core\App::setConfig('app.deployment', 'dedicated');
         }
     }
 

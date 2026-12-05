@@ -39,6 +39,9 @@ TRUST_PROXY=false              # فقط پشت پراکسی مورد اعتما�
   location ~ /\.(?!well-known) { deny all; }
   ```
 
+## ۴.۱ حالت SaaS
+`DEPLOYMENT_MODE=saas` را در `.env` بگذارید، سپس `php bin/migrate.php` و `php bin/create-platform-admin.php --username=... --name=...`. جزئیات: [MULTITENANCY.md](MULTITENANCY.md). ثبت‌نام عمومی را تا زمان افزودن کپچا/تأیید ایمیل خاموش نگه دارید (`REGISTRATION_ENABLED=false`).
+
 ## ۵. مجوز نوشتن
 `storage/logs` و `storage/cache` (و در آینده `storage/uploads`) باید برای PHP قابل‌نوشتن باشند: `chmod -R 775 storage`.
 

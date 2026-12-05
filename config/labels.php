@@ -27,7 +27,9 @@ return [
         'lead.created' => 'ایجاد سرنخ', 'lead.updated' => 'ویرایش سرنخ', 'lead.deleted' => 'حذف سرنخ', 'lead.stage_changed' => 'تغییر مرحله سرنخ',
         'followup.deleted' => 'حذف پیگیری',
         'user.created' => 'ایجاد کاربر', 'user.updated' => 'ویرایش کاربر', 'user.toggled' => 'فعال/غیرفعال کردن کاربر', 'user.deleted' => 'حذف کاربر',
-        'password.changed' => 'تغییر رمز عبور', 'profile.updated' => 'ویرایش پروفایل', 'stages.updated' => 'ویرایش عناوین مراحل',
+        'password.changed' => 'تغییر رمز عبور', 'profile.updated' => 'ویرایش پروفایل', 'stages.updated' => 'ویرایش عناوین مراحل', 'settings.updated' => 'ویرایش اطلاعات شرکت',
+        'tenant.created' => 'ساخت مستأجر', 'tenant.suspended' => 'تعلیق مستأجر', 'tenant.activated' => 'فعال‌سازی مستأجر',
+        'platform.login' => 'ورود مدیر پلتفرم', 'platform.login_failed' => 'ورود ناموفق مدیر پلتفرم', 'platform.logout' => 'خروج مدیر پلتفرم',
     ],
     'roles' => ['admin' => 'مدیر کل', 'manager' => 'مدیر فروش', 'sales' => 'کارشناس فروش'],
 

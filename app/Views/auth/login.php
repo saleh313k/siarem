@@ -20,6 +20,16 @@
 
             <form method="post" action="<?= e(route('login.attempt')) ?>" autocomplete="on" novalidate>
                 <?= csrf_field() ?>
+                <?php if (is_saas()): ?>
+                <div class="mb-3">
+                    <label for="tenant" class="form-label">کد شرکت</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-building"></i></span>
+                        <input type="text" class="form-control" id="tenant" name="tenant" dir="ltr" value="<?= e(old('tenant')) ?>" autocomplete="organization" required>
+                    </div>
+                    <?= field_error('tenant') ?>
+                </div>
+                <?php endif; ?>
                 <div class="mb-3">
                     <label for="username" class="form-label">نام کاربری</label>
                     <div class="input-group">
@@ -38,6 +48,9 @@
                 </div>
                 <button type="submit" class="btn btn-primary w-100 py-2"><i class="bi bi-box-arrow-in-left ms-1"></i> ورود</button>
             </form>
+            <?php if (is_saas() && config('app.registration_enabled')): ?>
+                <div class="text-center mt-3 small">شرکت شما ثبت نشده است؟ <a href="<?= e(route('register')) ?>">ثبت‌نام شرکت</a></div>
+            <?php endif; ?>
         </div>
     </div>
 </div>

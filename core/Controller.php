@@ -15,7 +15,14 @@ abstract class Controller
     protected function view(string $view, array $data = [], string $layout = 'main'): string
     {
         if (Auth::check()) {
+            $settings = (new \App\Models\TenantSetting())->all();
+            if (!empty($settings['currency'])) {
+                App::setRuntime('currency', $settings['currency']);
+            }
             View::share([
+                'tenant'         => Auth::tenant(),
+                'tenantSettings' => $settings,
+                'companyName'    => $settings['company_name'] ?? (Auth::tenant()['name'] ?? config('app.company')),
                 'authUser'     => Auth::user(),
                 'overdueCount' => (new FollowUpService())->overdueCountFor(Auth::user()),
             ]);

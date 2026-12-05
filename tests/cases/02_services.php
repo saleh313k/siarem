@@ -20,7 +20,7 @@ function t_user(string $role, string $name): array
     $id = (new User())->create(['full_name' => $name, 'username' => $name . random_int(1000, 99999), 'password' => password_hash('x', PASSWORD_DEFAULT), 'role' => $role, 'is_active' => 1]);
     return (new User())->find($id);
 }
-function t_login(array $u): void { $_SESSION['auth_user_id'] = (int)$u['id']; Auth::reset(); }
+function t_login(array $u): void { $_SESSION['auth_user_id'] = (int)$u['id']; $_SESSION['auth_tenant_id'] = (int)$u['tenant_id']; Auth::reset(); }
 function t_lead_data(array $over = []): array
 {
     return $over + ['customer_name' => 'مشتری تست', 'phone' => '09120000000', 'email' => null, 'company_name' => null, 'lead_source' => 'Website',
@@ -171,6 +171,7 @@ return function (TestRunner $t): void {
         }
         $r = $svc->attempt($name, 'wrong', $_SERVER['REMOTE_ADDR']);
         $t->assertTrue(str_contains($r['message'], 'تلاش‌های ناموفق'));
+        \Core\TenantContext::set(1);   // AuthService پس از ورود ناموفق زمینه را پاک می‌کند
         $actions = array_column((new AuditLog())->search(['action' => ''], 20, 0), 'action');
         $t->assertTrue(in_array('login.failed', $actions, true));
         $t->assertTrue(in_array('login.locked', $actions, true));

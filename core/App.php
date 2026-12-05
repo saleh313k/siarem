@@ -11,6 +11,7 @@ final class App
     private static array $config = [];
     private static string $basePath = '';
     private static string $currentPath = '/';
+    private static array $runtime = [];
 
     /** Dot-notation config access: App::config('app.session.name'). */
     public static function config(string $key, mixed $default = null): mixed
@@ -30,6 +31,23 @@ final class App
         }
         return $value;
     }
+
+    /** فقط برای تست‌ها: بازنویسی موقت یک مقدار پیکربندی (dot-notation). */
+    public static function setConfig(string $key, mixed $value): void
+    {
+        $parts = explode('.', $key);
+        $file = array_shift($parts);
+        self::config($file);
+        $ref = &self::$config[$file];
+        foreach ($parts as $p) {
+            $ref = &$ref[$p];
+        }
+        $ref = $value;
+    }
+
+    /** مقادیر زمان اجرا (مثلاً واحد پول مستأجر) که کنترلر تعیین می‌کند. */
+    public static function runtime(string $key, mixed $default = null): mixed { return self::$runtime[$key] ?? $default; }
+    public static function setRuntime(string $key, mixed $value): void { self::$runtime[$key] = $value; }
 
     /** URL path prefix of the app ('' at domain root, '/crm' in a sub-folder). */
     public static function basePath(): string { return self::$basePath; }

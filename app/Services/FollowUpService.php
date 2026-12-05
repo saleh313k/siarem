@@ -60,6 +60,7 @@ final class FollowUpService
                 throw new BusinessException('برای سرنخ بسته‌شده (برنده یا از دست رفته) نمی‌توان پیگیری ثبت کرد.', 'lead_id');
             }
             $this->assertNotPast($data['follow_up_at']);
+            $this->assertAssignable($data['assigned_to'] ?? null);
 
             $assigned = $actor['role'] === 'sales'
                 ? (int)$actor['id']
@@ -103,6 +104,7 @@ final class FollowUpService
         $this->db->transaction(function () use ($id, $newAt, $description, $assignTo, $actor) {
             $f = $this->pendingOrFail($id, $actor);
             $this->assertNotPast($newAt);
+            $this->assertAssignable($assignTo);
             $data = ['follow_up_at' => $newAt, 'description' => $description];
             if ($assignTo && $actor['role'] !== 'sales') {
                 $data['assigned_to'] = $assignTo;
@@ -171,6 +173,13 @@ final class FollowUpService
             throw new BusinessException('این پیگیری دیگر در وضعیت «در انتظار» نیست.');
         }
         return $f;
+    }
+
+    private function assertAssignable(?int $userId): void
+    {
+        if ($userId && (new \App\Models\User())->find($userId) === null) {
+            throw new BusinessException('کاربر انتخاب‌شده معتبر نیست.', 'assigned_to');
+        }
     }
 
     private function assertNotPast(string $datetime): void

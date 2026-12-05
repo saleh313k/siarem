@@ -19,6 +19,9 @@ return [
     'currency' => env('APP_CURRENCY', 'تومان'),
     'per_page' => (int)env('PER_PAGE', 15),
 
+    // ثبت‌نام عمومی شرکت‌ها (فقط وقتی deployment=saas)
+    'registration_enabled' => (bool)env('REGISTRATION_ENABLED', false),
+
     // فقط پشت پراکسی/لودبالانسر مورد اعتماد true شود (در غیر این صورت هدرهای X-Forwarded-* نادیده گرفته می‌شوند)
     'trust_proxy' => (bool)env('TRUST_PROXY', false),
 
