@@ -3,6 +3,9 @@
 #   usage: tests/smoke_test.sh http://127.0.0.1:8080
 # It logs in as each demo role and checks pages, permissions, CSRF and the lead/follow-up rules.
 B="${1:-http://127.0.0.1:8080}"; PASS=0; FAIL=0
+# رمزهای حساب‌های دمو را از متغیر محیطی بدهید (در مخزن ذخیره نمی‌شوند):
+#   SMOKE_ADMIN_PW=... SMOKE_MANAGER_PW=... SMOKE_SALES_PW=... tests/smoke_test.sh http://127.0.0.1:8080
+: "${SMOKE_ADMIN_PW:?SMOKE_ADMIN_PW لازم است}" "${SMOKE_MANAGER_PW:?SMOKE_MANAGER_PW لازم است}" "${SMOKE_SALES_PW:?SMOKE_SALES_PW لازم است}"
 ok()  { PASS=$((PASS+1)); echo "  PASS $1"; }
 bad() { FAIL=$((FAIL+1)); echo "  FAIL $1 (got: $2)"; }
 expect() { [ "$2" = "$3" ] && ok "$1" || bad "$1" "$2"; }
@@ -14,7 +17,7 @@ echo "Authentication"
 expect "wrong password stays on login (302)" "$(login admin wrong /tmp/smk0)" 302
 expect "dashboard requires login" "$(curl -s -o /dev/null -w '%{http_code}' $B/dashboard)" 302
 expect "POST without CSRF token -> 419" "$(curl -s -o /dev/null -w '%{http_code}' -d 'username=admin&password=x' $B/login)" 419
-login admin 'Admin@12345' /tmp/smkA >/dev/null; login manager 'Manager@12345' /tmp/smkM >/dev/null; login sales1 'Sales@12345' /tmp/smkS >/dev/null
+login admin "$SMOKE_ADMIN_PW" /tmp/smkA >/dev/null; login manager "$SMOKE_MANAGER_PW" /tmp/smkM >/dev/null; login sales1 "$SMOKE_SALES_PW" /tmp/smkS >/dev/null
 
 echo "Pages (admin)"
 for p in /dashboard /leads /leads/create /leads/1 /leads/1/edit /customers /customers/22 /pipeline /followups "/followups?tab=overdue" /users /users/create /settings; do

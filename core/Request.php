@@ -83,7 +83,14 @@ final class Request
 
     public function ip(): string
     {
-        return (string)($this->server['REMOTE_ADDR'] ?? '0.0.0.0');
+        $ip = (string)($this->server['REMOTE_ADDR'] ?? '0.0.0.0');
+        if (App::config('app.trust_proxy', false) && !empty($this->server['HTTP_X_FORWARDED_FOR'])) {
+            $first = trim(explode(',', (string)$this->server['HTTP_X_FORWARDED_FOR'])[0]);
+            if (filter_var($first, FILTER_VALIDATE_IP)) {
+                $ip = $first;
+            }
+        }
+        return $ip;
     }
 
     public function wantsJson(): bool

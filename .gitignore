@@ -10,3 +10,17 @@
 Thumbs.db
 
 /config/database.local.php
+
+# داده‌های زمان اجرا (فقط .gitkeep ردیابی می‌شود)
+/storage/logs/*
+/storage/cache/*
+/storage/uploads/*
+!/storage/**/.gitkeep
+!/storage/logs/.gitkeep
+!/storage/cache/.gitkeep
+!/storage/uploads/.gitkeep
+
+# پشتیبان‌ها و فایل‌های موقت
+*.sql.gz
+*.bak
+/backups/

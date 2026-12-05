@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\Models\User;
+use App\Services\AuditService;
 use Core\Controller;
 use Core\Response;
 
@@ -53,6 +54,7 @@ final class UserController extends Controller
             'full_name' => $d['full_name'], 'username' => $d['username'], 'email' => $d['email'], 'phone' => $d['phone'],
             'role' => $d['role'], 'is_active' => (int)($d['is_active'] ?? 1), 'password' => password_hash($d['password'], PASSWORD_DEFAULT),
         ]);
+        AuditService::log('user.created', 'user', $id, ['username' => $d['username'], 'role' => $d['role']]);
         $this->flash('success', 'کاربر جدید ایجاد شد.');
         $this->redirect($this->route('users.index'));
     }
@@ -81,6 +83,7 @@ final class UserController extends Controller
             $fields['password'] = password_hash($d['password'], PASSWORD_DEFAULT);
         }
         $this->users->update($id, $fields);
+        AuditService::log('user.updated', 'user', $id, ['username' => $d['username'], 'role' => $d['role'], 'active' => $active, 'password_changed' => !empty($d['password'])]);
         $this->flash('success', 'اطلاعات کاربر ذخیره شد.');
         $this->redirect($this->route('users.index'));
     }
@@ -99,6 +102,7 @@ final class UserController extends Controller
             $this->redirect($back);
         }
         $this->users->update($id, ['is_active' => $new]);
+        AuditService::log('user.toggled', 'user', $id, ['username' => $target['username'], 'active' => $new]);
         $this->flash('success', $new ? 'حساب کاربر فعال شد.' : 'حساب کاربر غیرفعال شد.');
         $this->redirect($back);
     }
@@ -118,6 +122,7 @@ final class UserController extends Controller
             $this->flash('danger', 'حداقل یک مدیر کل فعال باید باقی بماند.');
             $this->redirect($back);
         }
+        AuditService::log('user.deleted', 'user', $id, ['username' => $target['username'], 'role' => $target['role']]);
         $this->users->delete($id); // leads/follow-ups of this user become unassigned (ON DELETE SET NULL)
         $this->flash('success', 'کاربر حذف شد؛ سرنخ‌های او بدون مسئول شدند.');
         $this->redirect($back);

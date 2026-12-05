@@ -77,6 +77,9 @@ final class Database
 
     public function lastInsertId(): int { return (int)$this->pdo->lastInsertId(); }
 
+    public function beginTransaction(): void { $this->pdo->beginTransaction(); }
+    public function rollBack(): void { if ($this->pdo->inTransaction()) { $this->pdo->rollBack(); } }
+
     public function inTransaction(): bool { return $this->pdo->inTransaction(); }
 
     /** Run $fn atomically; commits on success, rolls back and rethrows on failure. */

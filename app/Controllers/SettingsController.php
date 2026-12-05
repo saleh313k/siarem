@@ -5,6 +5,7 @@ namespace App\Controllers;
 
 use App\Models\PipelineStage;
 use App\Models\User;
+use App\Services\AuditService;
 use Core\Controller;
 use Core\Validator;
 
@@ -31,6 +32,7 @@ final class SettingsController extends Controller
             'full_name' => 'required|min:3|max:120', 'email' => 'nullable|email|max:190|unique:users,email,' . $id, 'phone' => 'nullable|phone',
         ], ['full_name' => 'نام و نام خانوادگی', 'email' => 'ایمیل', 'phone' => 'شماره موبایل'], $back);
         (new User())->update($id, ['full_name' => $d['full_name'], 'email' => $d['email'], 'phone' => $d['phone']]);
+        AuditService::log('profile.updated', 'user', $id);
         $this->flash('success', 'پروفایل شما به‌روزرسانی شد.');
         $this->redirect($back);
     }
@@ -47,6 +49,7 @@ final class SettingsController extends Controller
             $this->failWith($back, ['current_password' => 'رمز عبور فعلی نادرست است.']);
         }
         (new User())->setPassword((int)$me['id'], password_hash($d['password'], PASSWORD_DEFAULT));
+        AuditService::log('password.changed', 'user', (int)$me['id']);
         \Core\Session::regenerate();
         $this->flash('success', 'رمز عبور با موفقیت تغییر کرد.');
         $this->redirect($back);
@@ -76,6 +79,7 @@ final class SettingsController extends Controller
         foreach ($clean as $sid => $title) {
             $model->update($sid, ['title_fa' => $title]);
         }
+        AuditService::log('stages.updated', 'pipeline_stage', null, ['titles' => $clean]);
         $this->flash('success', 'عنوان مراحل قیف فروش ذخیره شد.');
         $this->redirect($back);
     }

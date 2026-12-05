@@ -31,6 +31,7 @@ final class AuthService
     {
         $key = $this->throttleKey($username, $ip);
         if ($this->isLocked($key)) {
+            AuditService::log('login.locked', null, null, [], [], $username);
             return ['ok' => false, 'message' => 'تعداد تلاش‌های ناموفق زیاد بود. چند دقیقه بعد دوباره تلاش کنید.'];
         }
 
@@ -40,6 +41,7 @@ final class AuthService
 
         if ($user === null || !$valid || (int)$user['is_active'] !== 1) {
             $this->recordFailure($key);
+            AuditService::log('login.failed', null, null, ['reason' => $user === null ? 'unknown_user' : ($valid ? 'inactive' : 'bad_password')], [], $username);
             return ['ok' => false, 'message' => self::GENERIC_ERROR];
         }
 
@@ -49,11 +51,13 @@ final class AuthService
         }
         $this->users->touchLogin((int)$user['id'], $this->dates->nowString());
         Auth::login($user);
+        AuditService::log('login.success', 'user', (int)$user['id'], [], $user);
         return ['ok' => true, 'message' => ''];
     }
 
     public function logout(): void
     {
+        AuditService::log('logout', 'user', Auth::id());
         Auth::logout();
     }
 

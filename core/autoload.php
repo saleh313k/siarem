@@ -20,3 +20,6 @@ spl_autoload_register(static function (string $class): void {
 });
 
 require_once BASE_PATH . '/core/helpers.php';
+
+// پیکربندی محیطی (.env) پیش از هر چیز بارگذاری می‌شود
+Core\Env::load(BASE_PATH . '/.env');

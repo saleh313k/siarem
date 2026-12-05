@@ -36,11 +36,20 @@ final class App
     public static function path(): string { return self::$currentPath; }
     public static function setCurrentPath(string $p): void { self::$currentPath = $p; }
 
+    /** آیا درخواست (یا APP_URL پیکربندی‌شده) HTTPS است؟ هدرهای پراکسی فقط با TRUST_PROXY معتبرند. */
     public static function isHttps(): bool
     {
-        return (!empty($_SERVER['HTTPS']) && strtolower((string)$_SERVER['HTTPS']) !== 'off')
-            || (($_SERVER['SERVER_PORT'] ?? '') === '443')
-            || strtolower((string)($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https';
+        if (str_starts_with(strtolower((string)self::config('app.base_url', '')), 'https://')) {
+            return true;
+        }
+        if (!empty($_SERVER['HTTPS']) && strtolower((string)$_SERVER['HTTPS']) !== 'off') {
+            return true;
+        }
+        if (($_SERVER['SERVER_PORT'] ?? '') === '443') {
+            return true;
+        }
+        return (bool)self::config('app.trust_proxy', false)
+            && strtolower((string)($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https';
     }
 
     public static function run(): void

@@ -2,10 +2,13 @@
 # FALLBACK for hosting where the document root CANNOT be set to /public.
 # All requests are internally rewritten into /public, and app/, config/,
 # core/, database/, routes/ and storage/ are denied by their own .htaccess
-# files. Set 'base_url' in config/app.php to the sub-folder (e.g. '/crm').
+# files. APP_URL را در فایل .env روی زیرپوشه (مثلاً /crm) تنظیم کنید.
 # If you CAN set the document root to /public, this file is not used.
 # ---------------------------------------------------------------------
 Options -Indexes
+
+# اگر پروژه با git clone روی هاست قرار گرفته، پوشه‌ی .git هرگز نباید در دسترس باشد
+RedirectMatch 404 /\.git
 <IfModule mod_rewrite.c>
     RewriteEngine On
     RewriteRule ^$ public/ [L]

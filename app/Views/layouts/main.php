@@ -52,6 +52,9 @@ $leadsOpen = is_path('/leads', '/customers');
             <?php if (can('users.view')): ?>
                 <a class="nav-item-link<?= $nav(is_path('/users')) ?>" href="<?= e(route('users.index')) ?>"><i class="bi bi-person-gear"></i> کاربران</a>
             <?php endif; ?>
+            <?php if (($u['role'] ?? '') === 'admin'): ?>
+                <a class="nav-item-link<?= $nav(is_path('/audit')) ?>" href="<?= e(route('audit.index')) ?>"><i class="bi bi-shield-check"></i> گزارش رویدادها</a>
+            <?php endif; ?>
             <a class="nav-item-link<?= $nav(is_path('/settings')) ?>" href="<?= e(route('settings.index')) ?>"><i class="bi bi-gear"></i> تنظیمات</a>
         </nav>
 
